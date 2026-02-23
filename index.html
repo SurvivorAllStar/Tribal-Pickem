@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Join Survivor Pick'Em Group</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            text-align: center; 
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container { 
+            max-width: 400px; 
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .button { 
+            display: inline-block; 
+            padding: 15px 30px; 
+            background: rgba(255, 255, 255, 0.2); 
+            border-radius: 12px; 
+            text-decoration: none; 
+            color: white; 
+            margin: 10px 5px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .primary-button {
+            background: rgba(52, 199, 89, 0.8);
+            border-color: rgba(52, 199, 89, 0.6);
+        }
+        .primary-button:hover {
+            background: rgba(52, 199, 89, 0.9);
+        }
+        h1 { margin: 0 0 10px; font-size: 28px; }
+        .group-name { 
+            font-size: 20px; 
+            margin: 20px 0; 
+            color: #ffd700;
+            font-weight: 600;
+        }
+        .status-message {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 16px;
+            display: none;
+        }
+        .footer-text {
+            font-size: 14px; 
+            opacity: 0.8; 
+            margin-top: 30px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-icon">🏈</div>
+        <h1>Survivor Pick'Em</h1>
+        <div class="group-name" id="groupName">Join the group!</div>
+        
+        <div class="status-message" id="statusMessage">
+            Trying to open the app...
+        </div>
+        
+        <div id="buttons">
+            <a href="#" id="appLink" class="button primary-button">Open in App</a>
+            <a href="https://testflight.apple.com/join/XMB9V5vE" class="button">Download from TestFlight</a>
+        </div>
+        
+        <div class="footer-text">
+            Don't have the app yet? Download it from TestFlight first, then come back and tap "Open in App".
+        </div>
+    </div>
+    
+    <script>
+        // Parse URL parameters
+        const params = new URLSearchParams(window.location.search);
+        const groupId = params.get('group') || params.get('groupId') || params.get('id');
+        const groupName = params.get('name') || params.get('groupName');
+        
+        console.log('Parsed parameters:', { groupId, groupName });
+        
+        // Update UI with group information
+        if (groupName) {
+            document.getElementById('groupName').textContent = `Join "${decodeURIComponent(groupName)}"`;
+        }
+        
+        // Set up deep link
+        if (groupId) {
+            const encodedName = groupName ? encodeURIComponent(groupName) : 'Unknown%20Group';
+            const deepLink = `survivorpickem://join-group?id=${groupId}&name=${encodedName}`;
+            
+            console.log('Generated deep link:', deepLink);
+            
+            document.getElementById('appLink').href = deepLink;
+            
+            // For mobile devices, try to open the app automatically
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                // Show status message
+                document.getElementById('statusMessage').style.display = 'block';
+                
+                // Try to open the app after a short delay
+                setTimeout(() => {
+                    console.log('Attempting to open app with deep link');
+                    window.location.href = deepLink;
+                    
+                    // Hide status message after attempt
+                    setTimeout(() => {
+                        document.getElementById('statusMessage').style.display = 'none';
+                        
+                        // Update button text to indicate retry
+                        const appButton = document.getElementById('appLink');
+                        if (appButton) {
+                            appButton.textContent = 'Try Opening App Again';
+                        }
+                    }, 2000);
+                }, 1000);
+            }
+        } else {
+            // If no group ID, just redirect to TestFlight
+            console.log('No group ID found, redirecting to TestFlight');
+            setTimeout(() => {
+                window.location.href = 'https://testflight.apple.com/join/XMB9V5vE';
+            }, 2000);
+        }
+        
+        // Add click tracking for debugging
+        document.getElementById('appLink').addEventListener('click', function(e) {
+            console.log('Deep link clicked:', this.href);
+        });
+    </script>
+</body>
+</html>
